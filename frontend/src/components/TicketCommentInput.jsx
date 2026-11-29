@@ -1,3 +1,4 @@
+// src/components/TicketCommentInput.jsx
 import React from 'react';
 import { Paperclip, Send } from 'lucide-react';
 
@@ -6,7 +7,8 @@ const TicketCommentInput = ({
   setNewComment,
   commentAttachment,
   setCommentAttachment,
-  handleAddComment
+  handleAddComment,
+  sendingComment = false
 }) => {
   return (
     <form onSubmit={handleAddComment} className="flex items-center gap-3 pt-2">
@@ -16,6 +18,7 @@ const TicketCommentInput = ({
           type="file"
           accept="image/*"
           className="hidden"
+          disabled={sendingComment}
           onChange={(e) => setCommentAttachment(e.target.files[0])}
         />
       </label>
@@ -30,10 +33,15 @@ const TicketCommentInput = ({
         type="text"
         placeholder="Ketik balasan atau lampirkan foto..."
         value={newComment}
+        disabled={sendingComment}
         onChange={(e) => setNewComment(e.target.value)}
         className="flex-1 p-3.5 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#0256B3] bg-slate-50/50 text-xs md:text-sm"
       />
-      <button type="submit" className="bg-[#0256B3] hover:bg-blue-700 text-white font-bold p-3.5 rounded-2xl shadow-md flex items-center justify-center transition shrink-0 active:scale-95">
+      <button
+        type="submit"
+        disabled={sendingComment}
+        className="bg-[#0256B3] hover:bg-blue-700 text-white font-bold p-3.5 rounded-2xl shadow-md flex items-center justify-center transition shrink-0 active:scale-95 disabled:opacity-50 cursor-pointer"
+      >
         <Send className="w-4 h-4" />
       </button>
     </form>

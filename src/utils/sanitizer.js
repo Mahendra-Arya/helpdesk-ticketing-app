@@ -1,7 +1,9 @@
+//  src/utils/sanitizer.js
 /**
  * Membersihkan freetext dari spasi berlebih dan membatasi panjang karakter
- * @param {string} input - Teks mentah dari request
- * @param {number} maxLength - Batas maksimal panjang karakter
+ * (Tidak menggunakan HTML escape ganda agar karakter khusus tidak rusak di React)
+ * @param {string} input
+ * @param {number} maxLength
  * @returns {string}
  */
 const sanitizeText = (input, maxLength = 1000) => {

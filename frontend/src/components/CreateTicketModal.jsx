@@ -1,3 +1,4 @@
+// src/components/CreateTicketModal.jsx
 import React, { useState, useEffect } from 'react';
 import { X, Paperclip } from 'lucide-react';
 import API from '../services/api';
@@ -14,23 +15,21 @@ const CreateTicketModal = ({ isOpen, onClose, onSuccess }) => {
   useEffect(() => {
     if (isOpen) {
       API.get('/categories')
-        .then(res => {
-          const categoryData = Array.isArray(res.data) 
-            ? res.data 
+        .then((res) => {
+          const categoryData = Array.isArray(res.data)
+            ? res.data
             : (res.data.data || res.data.categories || []);
           setCategories(categoryData);
         })
-        .catch(err => {
-          console.error('Gagal memuat kategori', err);
+        .catch(() => {
           setCategories([]);
         });
     }
   }, [isOpen]);
 
-  // Fungsi sanitasi ringan sisi klien (hapus spasi ujung, batasi karakter, hapus tag HTML)
   const sanitizeClientText = (text, maxLen) => {
     return text
-      .replace(/<[^>]*>?/gm, '') // Hapus tag HTML jika ada
+      .replace(/<[^>]*>?/gm, '')
       .trim()
       .substring(0, maxLen);
   };
@@ -38,11 +37,9 @@ const CreateTicketModal = ({ isOpen, onClose, onSuccess }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // 1. Sanitasi input di sisi frontend
     const cleanTitle = sanitizeClientText(title, 150);
     const cleanDescription = sanitizeClientText(description, 2000);
 
-    // 2. Validasi input sisi klien
     if (!cleanTitle || !cleanDescription || !categoryId) {
       alert('Judul, kategori, dan deskripsi wajib diisi dengan benar (tidak boleh hanya spasi atau tag HTML).');
       return;
@@ -71,7 +68,6 @@ const CreateTicketModal = ({ isOpen, onClose, onSuccess }) => {
       setDescription('');
       setAttachment(null);
     } catch (err) {
-      // 3. Sinkronisasi pesan error dari backend ke frontend
       const errorMsg = err.response?.data?.message || 'Gagal membuat tiket';
       alert(errorMsg);
     } finally {
@@ -118,7 +114,7 @@ const CreateTicketModal = ({ isOpen, onClose, onSuccess }) => {
                 className="w-full p-3 border border-slate-200 rounded-2xl bg-white font-semibold text-slate-700 focus:outline-none"
               >
                 <option value="">Pilih Kategori</option>
-                {Array.isArray(categories) && categories.map(cat => (
+                {Array.isArray(categories) && categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>{cat.name}</option>
                 ))}
               </select>
@@ -153,7 +149,6 @@ const CreateTicketModal = ({ isOpen, onClose, onSuccess }) => {
             />
           </div>
 
-          {/* INPUT LAMPIRAN FOTO / BUKTI */}
           <div>
             <label className="block font-bold text-slate-700 mb-1">Lampiran Foto / Bukti (Opsional)</label>
             <div className="flex items-center gap-3 p-3 border border-dashed border-slate-300 rounded-2xl bg-slate-50/50">

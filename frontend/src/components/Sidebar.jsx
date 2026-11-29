@@ -1,3 +1,4 @@
+// src/components/Sidebar.jsx
 import React from 'react';
 import { LayoutDashboard, Ticket, LogOut, X, Headset } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';

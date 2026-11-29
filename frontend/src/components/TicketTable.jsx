@@ -1,3 +1,4 @@
+// src/components/TicketTable.jsx
 import React from 'react';
 import { flexRender } from '@tanstack/react-table';
 import { ArrowUp, ArrowDown, ArrowUpDown, ChevronLeft, ChevronRight, AlertCircle, RefreshCcw, FolderOpen } from 'lucide-react';
@@ -58,7 +59,7 @@ const TicketTable = ({
                     <p className="font-bold text-slate-700 text-sm">{errorMsg}</p>
                     <button 
                       onClick={fetchTickets}
-                      className="px-4 py-2 bg-[#0256B3] text-white rounded-xl font-bold flex items-center gap-2 hover:bg-blue-700 transition"
+                      className="px-4 py-2 bg-[#0256B3] text-white rounded-xl font-bold flex items-center gap-2 hover:bg-blue-700 transition cursor-pointer"
                     >
                       <RefreshCcw className="w-4 h-4" /> Coba Lagi
                     </button>
@@ -93,7 +94,7 @@ const TicketTable = ({
                     {userRole?.toLowerCase() === 'employee' && !search && !statusFilter && (
                       <button
                         onClick={onCreateClick}
-                        className="mt-2 bg-[#E52E42] text-white font-bold px-4 py-2 rounded-xl text-xs shadow-md hover:bg-red-600 transition"
+                        className="mt-2 bg-[#E52E42] text-white font-bold px-4 py-2 rounded-xl text-xs shadow-md hover:bg-red-600 transition cursor-pointer"
                       >
                         Buat Tiket Pertamamu
                       </button>
@@ -114,12 +115,11 @@ const TicketTable = ({
         </table>
       </div>
 
-      {/* Pagination Footer */}
       <div className="p-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between text-xs">
         <span className="text-slate-500 font-medium">Halaman {page} dari {totalPages || 1}</span>
         <div className="flex gap-2">
-          <button disabled={page === 1} onClick={() => onPageChange(page - 1)} className="p-2 border border-slate-200 rounded-xl hover:bg-white disabled:opacity-40 transition"><ChevronLeft className="w-4 h-4" /></button>
-          <button disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} className="p-2 border border-slate-200 rounded-xl hover:bg-white disabled:opacity-40 transition"><ChevronRight className="w-4 h-4" /></button>
+          <button disabled={page === 1} onClick={() => onPageChange(page - 1)} className="p-2 border border-slate-200 rounded-xl hover:bg-white disabled:opacity-40 transition cursor-pointer"><ChevronLeft className="w-4 h-4" /></button>
+          <button disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} className="p-2 border border-slate-200 rounded-xl hover:bg-white disabled:opacity-40 transition cursor-pointer"><ChevronRight className="w-4 h-4" /></button>
         </div>
       </div>
     </div>

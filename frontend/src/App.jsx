@@ -1,3 +1,4 @@
+// App.jsx
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
@@ -6,7 +7,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import TicketList from './pages/TicketList';
-import TicketDetail from './pages/TicketDetail'; // Di-import di sini
+import TicketDetail from './pages/TicketDetail';
 
 function App() {
   return (
@@ -17,7 +18,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/tickets" element={<TicketList />} />
-            <Route path="/tickets/:id" element={<TicketDetail />} /> {/* Rute Dinamis Detail Tiket */}
+            <Route path="/tickets/:id" element={<TicketDetail />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

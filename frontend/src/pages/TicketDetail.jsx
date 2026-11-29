@@ -1,3 +1,4 @@
+// src/pages/TicketDetail.jsx
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
@@ -21,6 +22,7 @@ const TicketDetail = () => {
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState('');
   const [commentAttachment, setCommentAttachment] = useState(null);
+  const [sendingComment, setSendingComment] = useState(false);
   
   const [newStatus, setNewStatus] = useState('');
   const [statusComment, setStatusComment] = useState('');
@@ -58,7 +60,6 @@ const TicketDetail = () => {
       setNewStatus(ticketRes.data.status);
       setComments(Array.isArray(commentRes.data) ? commentRes.data : []);
     } catch (err) {
-      console.error('Gagal memuat detail tiket:', err);
       setErrorMsg(err.response?.data?.message || 'Gagal memuat detail tiket dari database.');
     } finally {
       setLoading(false);
@@ -87,7 +88,7 @@ const TicketDetail = () => {
     socket.on('comment:created', (data) => {
       if (Number(data.ticket_id) === Number(id)) {
         setComments((prevComments) => {
-          const exists = prevComments.some(c => Number(c.id) === Number(data.id));
+          const exists = prevComments.some((c) => Number(c.id) === Number(data.id));
           if (exists) return prevComments;
           return [...prevComments, data];
         });
@@ -147,8 +148,9 @@ const TicketDetail = () => {
 
   const handleAddComment = async (e) => {
     e.preventDefault();
-    if (!newComment.trim() && !commentAttachment) return;
+    if ((!newComment.trim() && !commentAttachment) || sendingComment) return;
 
+    setSendingComment(true);
     const formData = new FormData();
     formData.append('comment', newComment);
     if (commentAttachment) {
@@ -163,13 +165,15 @@ const TicketDetail = () => {
       setCommentAttachment(null);
       if (res.data && res.data.comment) {
         setComments((prev) => {
-          const exists = prev.some(c => Number(c.id) === Number(res.data.comment.id));
+          const exists = prev.some((c) => Number(c.id) === Number(res.data.comment.id));
           if (exists) return prev;
           return [...prev, res.data.comment];
         });
       }
     } catch (err) {
       showToast(err.response?.data?.message || 'Gagal mengirim komentar', 'error');
+    } finally {
+      setSendingComment(false);
     }
   };
 
@@ -261,6 +265,7 @@ const TicketDetail = () => {
                   commentAttachment={commentAttachment}
                   setCommentAttachment={setCommentAttachment}
                   handleAddComment={handleAddComment}
+                  sendingComment={sendingComment}
                 />
               </div>
             </>

@@ -1,3 +1,4 @@
+// src/components/TicketDetailHeader.jsx
 import React from 'react';
 import { User, Clock, RefreshCcw, Paperclip, Image as ImageIcon, FileText, Loader2 } from 'lucide-react';
 import { BASE_SERVER_URL } from '../services/api';

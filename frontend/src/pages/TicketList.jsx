@@ -1,3 +1,4 @@
+// src/pages/TicketList.jsx
 import React, { useState, useEffect, useMemo } from 'react';
 import { useReactTable, getCoreRowModel, getSortedRowModel } from '@tanstack/react-table';
 import { CheckCircle2, User, Eye } from 'lucide-react';
@@ -35,18 +36,15 @@ const TicketList = () => {
         params: { q: search, status: statusFilter, page, limit: 10 }
       });
       
-      // Mendukung berbagai format respons backend (array langsung, res.data.data, atau res.data.tickets)
       const ticketData = Array.isArray(res.data) 
         ? res.data 
         : (res.data.data || res.data.tickets || []);
       
       setTickets(ticketData);
 
-      // Mengambil total halaman dari pagination backend
       const totalP = res.data.pagination?.total_pages || res.data.totalPages || 1;
       setTotalPages(totalP);
-    } catch (err) {
-      console.error('Gagal mengambil data tiket:', err);
+    } catch {
       setErrorMsg('Gagal memuat daftar tiket dari server. Periksa koneksi Anda.');
     } finally {
       setLoading(false);

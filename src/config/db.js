@@ -1,3 +1,4 @@
+//  src/config/db.js
 const mysql = require('mysql2');
 require('dotenv').config();
 

@@ -1,3 +1,4 @@
+// src/components/TicketChatBox.jsx
 import React from 'react';
 import { BASE_SERVER_URL } from '../services/api';
 

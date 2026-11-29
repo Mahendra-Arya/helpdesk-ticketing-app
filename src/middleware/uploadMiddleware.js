@@ -1,30 +1,35 @@
+//  src/middleware/uploadMiddleware.js
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 
-const uploadDir = 'uploads/';
+const uploadDir = path.join(__dirname, '../../uploads');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-const createUploader = (prefix) => {
+const createUploader = (prefix = 'file') => {
   const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, uploadDir),
     filename: (req, file, cb) => {
       const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-      cb(null, `${prefix}-${uniqueSuffix}${path.extname(file.originalname)}`);
+      const ext = path.extname(file.originalname).toLowerCase();
+      cb(null, `${prefix}-${uniqueSuffix}${ext}`);
     }
   });
 
   const fileFilter = (req, file, cb) => {
     const allowedTypes = /jpeg|jpg|png|gif|webp/;
-    const isMimeValid = allowedTypes.test(file.mimetype);
-    const isExtValid = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const ext = path.extname(file.originalname).toLowerCase().replace('.', '');
+    const isMimeValid = allowedTypes.test(file.mimetype.toLowerCase());
+    const isExtValid = allowedTypes.test(ext);
 
     if (isMimeValid && isExtValid) {
       cb(null, true);
     } else {
-      cb(new Error('Format file tidak didukung. Hanya gambar (JPG, PNG, GIF, WEBP) yang diizinkan.'));
+      const err = new Error('Format file tidak didukung. Hanya gambar (JPG, PNG, GIF, WEBP) yang diizinkan.');
+      err.statusCode = 400;
+      cb(err, false);
     }
   };
 
