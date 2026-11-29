@@ -2,6 +2,7 @@ const db = require('../config/db');
 const { getIO } = require('../socket/socketHandler');
 const { sanitizeText } = require('../utils/sanitizer');
 const { BASE_TICKET_QUERY, findTicketById } = require('../utils/ticketHelper');
+const { AppError } = require('../middleware/errorHandler');
 
 const VALID_STATUSES = ['open', 'in_progress', 'resolved', 'closed'];
 const VALID_PRIORITIES = ['low', 'medium', 'high'];
@@ -9,8 +10,8 @@ const VALID_PRIORITIES = ['low', 'medium', 'high'];
 exports.getTickets = async (req, res, next) => {
   try {
     const { status, category_id, q } = req.query;
-    const page = Math.max(1, parseInt(req.query.page) || 1);
-    const limit = Math.max(1, parseInt(req.query.limit) || 10);
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.max(1, Math.min(100, parseInt(req.query.limit, 10) || 10));
     const offset = (page - 1) * limit;
 
     const whereConditions = [];
@@ -26,15 +27,18 @@ exports.getTickets = async (req, res, next) => {
       queryParams.push(status);
     }
 
-    if (category_id) {
+    const parsedCategoryId = parseInt(category_id, 10);
+    if (!isNaN(parsedCategoryId)) {
       whereConditions.push('t.category_id = ?');
-      queryParams.push(category_id);
+      queryParams.push(parsedCategoryId);
     }
 
     if (q) {
       const cleanSearch = sanitizeText(q, 100);
-      whereConditions.push('t.title LIKE ?');
-      queryParams.push(`%${cleanSearch}%`);
+      if (cleanSearch) {
+        whereConditions.push('t.title LIKE ?');
+        queryParams.push(`%${cleanSearch}%`);
+      }
     }
 
     const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(' AND ')}` : '';
@@ -60,19 +64,19 @@ exports.getTickets = async (req, res, next) => {
 };
 
 exports.getTicketById = async (req, res, next) => {
-  const ticketId = parseInt(req.params.id);
+  const ticketId = parseInt(req.params.id, 10);
   if (isNaN(ticketId)) {
-    return res.status(400).json({ code: 400, message: 'ID Tiket tidak valid' });
+    return next(new AppError('ID Tiket tidak valid', 400));
   }
 
   try {
     const ticket = await findTicketById(ticketId);
     if (!ticket) {
-      return res.status(404).json({ code: 404, message: 'Tiket tidak ditemukan' });
+      return next(new AppError('Tiket tidak ditemukan', 404));
     }
 
-    if (req.user.role === 'employee' && ticket.user_id !== req.user.id) {
-      return res.status(403).json({ code: 403, message: 'Akses ditolak: Anda tidak memiliki akses ke tiket ini' });
+    if (req.user.role === 'employee' && Number(ticket.user_id) !== Number(req.user.id)) {
+      return next(new AppError('Akses ditolak: Anda tidak memiliki akses ke tiket ini', 403));
     }
 
     res.json(ticket);
@@ -90,25 +94,20 @@ exports.createTicket = async (req, res, next) => {
     const cleanTitle = sanitizeText(title, 150);
     const cleanDescription = sanitizeText(description, 2000);
     const cleanPriority = VALID_PRIORITIES.includes(priority) ? priority : 'low';
+    const parsedCategoryId = parseInt(category_id, 10);
 
-    if (!category_id || !cleanTitle || !cleanDescription) {
-      return res.status(400).json({
-        code: 400,
-        message: 'Kategori, judul, dan deskripsi wajib diisi dengan lengkap'
-      });
+    if (isNaN(parsedCategoryId) || !cleanTitle || !cleanDescription) {
+      return next(new AppError('Kategori, judul, dan deskripsi wajib diisi dengan lengkap', 400));
     }
 
-    const [categoryCheck] = await db.query('SELECT id FROM categories WHERE id = ?', [category_id]);
+    const [categoryCheck] = await db.query('SELECT id FROM categories WHERE id = ?', [parsedCategoryId]);
     if (categoryCheck.length === 0) {
-      return res.status(400).json({
-        code: 400,
-        message: 'Kategori yang dipilih tidak valid atau sudah dihapus.'
-      });
+      return next(new AppError('Kategori yang dipilih tidak valid atau sudah dihapus.', 400));
     }
 
     const [result] = await db.query(
       'INSERT INTO tickets (user_id, category_id, title, description, priority, status, attachment, created_at, updated_at) VALUES (?, ?, ?, ?, ?, "open", ?, NOW(), NOW())',
-      [user_id, category_id, cleanTitle, cleanDescription, cleanPriority, attachment]
+      [user_id, parsedCategoryId, cleanTitle, cleanDescription, cleanPriority, attachment]
     );
 
     const newTicket = await findTicketById(result.insertId);
@@ -127,9 +126,9 @@ exports.createTicket = async (req, res, next) => {
 };
 
 exports.updateTicketStatus = async (req, res, next) => {
-  const ticketId = parseInt(req.params.id);
+  const ticketId = parseInt(req.params.id, 10);
   if (isNaN(ticketId)) {
-    return res.status(400).json({ code: 400, message: 'ID Tiket tidak valid' });
+    return next(new AppError('ID Tiket tidak valid', 400));
   }
 
   const { status, comment } = req.body;
@@ -137,15 +136,14 @@ exports.updateTicketStatus = async (req, res, next) => {
 
   try {
     if (!status || !VALID_STATUSES.includes(status)) {
-      return res.status(400).json({
-        code: 400,
-        message: `Status tidak valid. Nilai yang diizinkan: ${VALID_STATUSES.join(', ')}`
-      });
+      return next(
+        new AppError(`Status tidak valid. Nilai yang diizinkan: ${VALID_STATUSES.join(', ')}`, 400)
+      );
     }
 
     const existingTicket = await findTicketById(ticketId);
     if (!existingTicket) {
-      return res.status(404).json({ code: 404, message: 'Tiket tidak ditemukan' });
+      return next(new AppError('Tiket tidak ditemukan', 404));
     }
 
     const cleanComment = comment ? sanitizeText(comment, 1000) : existingTicket.admin_note;
@@ -174,15 +172,15 @@ exports.updateTicketStatus = async (req, res, next) => {
 };
 
 exports.deleteTicket = async (req, res, next) => {
-  const ticketId = parseInt(req.params.id);
+  const ticketId = parseInt(req.params.id, 10);
   if (isNaN(ticketId)) {
-    return res.status(400).json({ code: 400, message: 'ID Tiket tidak valid' });
+    return next(new AppError('ID Tiket tidak valid', 400));
   }
 
   try {
     const [result] = await db.query('DELETE FROM tickets WHERE id = ?', [ticketId]);
     if (result.affectedRows === 0) {
-      return res.status(404).json({ code: 404, message: 'Tiket tidak ditemukan' });
+      return next(new AppError('Tiket tidak ditemukan', 404));
     }
 
     res.json({ code: 200, message: 'Tiket berhasil dihapus' });

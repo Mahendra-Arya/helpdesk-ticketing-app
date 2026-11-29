@@ -1,3 +1,4 @@
+// src/components/TicketFilterBar.jsx
 import React from 'react';
 import { Search, Plus } from 'lucide-react';
 
@@ -31,7 +32,7 @@ const TicketFilterBar = ({ search, onSearchChange, statusFilter, onStatusFilterC
       {userRole?.toLowerCase() === 'employee' && (
         <button
           onClick={onCreateClick}
-          className="w-full sm:w-auto bg-[#E52E42] hover:bg-red-600 text-white font-bold px-5 py-2.5 rounded-2xl shadow-md flex items-center justify-center gap-2 text-xs transition active:scale-95"
+          className="w-full sm:w-auto bg-[#E52E42] hover:bg-red-600 text-white font-bold px-5 py-2.5 rounded-2xl shadow-md flex items-center justify-center gap-2 text-xs transition active:scale-95 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           Buat Tiket Baru

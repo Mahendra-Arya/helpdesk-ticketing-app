@@ -1,3 +1,4 @@
+// src/pages/Login.jsx
 import React, { useState } from 'react';
 import { Headset, Eye, EyeOff, Monitor, ArrowLeft, KeyRound } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +10,6 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   
-  // State untuk mode Reset Password
   const [isResetMode, setIsResetMode] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [newPasswordReset, setNewPasswordReset] = useState('');
@@ -22,7 +22,6 @@ const Login = () => {
   const { loginSession } = useAuth();
   const navigate = useNavigate();
 
-  // Handler Login
   const handleLogin = async (e) => {
     e.preventDefault();
     setErrorMsg('');
@@ -41,13 +40,11 @@ const Login = () => {
     }
   };
 
-  // Handler Reset Password dengan Validasi Minimal 8 Karakter
   const handleResetPassword = async (e) => {
     e.preventDefault();
     setErrorMsg('');
     setSuccessMsg('');
 
-    // Validasi Sisi Klien (Minimal 8 Karakter)
     if (newPasswordReset.length < 8) {
       setErrorMsg('Password baru minimal harus terdiri dari 8 karakter.');
       return;
@@ -77,13 +74,9 @@ const Login = () => {
   return (
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full overflow-hidden grid grid-cols-1 md:grid-cols-2 min-h-130">
-        
-        {/* Kolom Kiri: Form Login / Reset Password */}
         <div className="bg-[#0256B3] text-white p-8 md:p-10 flex flex-col justify-center relative overflow-hidden">
           <div className="relative z-10 max-w-sm mx-auto w-full">
-            
             {!isResetMode ? (
-              /* --- FORM LOGIN --- */
               <>
                 <h2 className="text-2xl md:text-3xl font-extrabold mb-2 tracking-tight">Helpdesk App</h2>
                 <p className="text-blue-100 text-xs mb-6">Silakan masuk untuk mengelola tiket bantuan.</p>
@@ -148,7 +141,6 @@ const Login = () => {
                 </form>
               </>
             ) : (
-              /* --- FORM RESET PASSWORD --- */
               <>
                 <div className="flex items-center gap-2 mb-2">
                   <button 
@@ -214,11 +206,9 @@ const Login = () => {
                 </form>
               </>
             )}
-
           </div>
         </div>
 
-        {/* Kolom Kanan: Ilustrasi & Logo */}
         <div className="p-8 md:p-10 flex flex-col justify-between items-center text-center bg-slate-50">
           <div className="flex items-center gap-2 self-end text-[#0256B3] font-bold text-xs">
             <div className="w-7 h-7 bg-linear-to-tr from-indigo-600 to-blue-500 rounded-full flex items-center justify-center text-white shadow-md">
@@ -237,7 +227,6 @@ const Login = () => {
           
           <p className="text-[10px] text-slate-400">Beta v1.0 • Internal System</p>
         </div>
-
       </div>
     </div>
   );

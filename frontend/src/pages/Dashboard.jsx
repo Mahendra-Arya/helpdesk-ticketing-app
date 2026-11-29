@@ -1,3 +1,4 @@
+// src/pages/Dashboard.jsx
 import React, { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
@@ -12,7 +13,6 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  // Tanggal Hari Ini Format Indonesia
   const todayFormatted = new Date().toLocaleDateString('id-ID', {
     weekday: 'long',
     year: 'numeric',
@@ -46,13 +46,11 @@ const Dashboard = () => {
         });
 
         const allTickets = ticketsRes.data.data || [];
-        
-        // URUTKAN DAN AMBIL TIKET BERDASARKAN WAKTU PEMBUATAN TERBARU (created_at DESC)
         const sortedTickets = allTickets.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
         setRecentTickets(sortedTickets.slice(0, 5));
-      } catch (err) {
-        console.error('Gagal mengambil data dashboard:', err);
+      } catch {
+        setRecentTickets([]);
       } finally {
         setLoading(false);
       }
@@ -61,7 +59,6 @@ const Dashboard = () => {
     fetchDashboardData();
   }, []);
 
-  // Hitung tinggi relatif untuk grafik kolom vertikal
   const maxStatValue = Math.max(stats.open, stats.in_progress, stats.resolved, stats.closed, 1);
   const getColumnHeight = (val) => {
     const height = Math.round((val / maxStatValue) * 110);
@@ -75,8 +72,6 @@ const Dashboard = () => {
         <Navbar onToggleSidebar={() => setSidebarOpen(true)} title="Dashboard" subtitle="Sistem Helpdesk Internal Pro App" />
         
         <main className="p-4 md:p-8 space-y-6 max-w-7xl mx-auto w-full text-xs md:text-sm">
-          
-          {/* HEADER ATAS: GABUNGAN TANGGAL & NAVIGASI CEPAT */}
           <div className="bg-linear-to-r from-[#0256B3] to-blue-700 text-white p-6 md:p-8 rounded-3xl shadow-lg flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
             <div className="space-y-1">
               <span className="bg-white/20 text-white px-3 py-1 rounded-full text-[10px] font-extrabold uppercase">Ringkasan Sistem</span>
@@ -99,7 +94,6 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {/* 5 KARTU STATISTIK */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="bg-[#E52E42] text-white p-5 rounded-3xl shadow-md flex items-center justify-between">
               <div>
@@ -142,10 +136,7 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {/* BAGIAN SAMPINGAN: GRAFIK & DAFTAR TIKET TERBARU */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            
-            {/* GRAFIK BATANG VERTIKAL */}
             <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-6 flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <h3 className="font-black text-slate-800 text-sm flex items-center gap-2">
@@ -155,8 +146,6 @@ const Dashboard = () => {
               </div>
 
               <div className="bg-slate-50 border border-slate-100 rounded-2xl p-6 flex items-end justify-around gap-2 h-48 pt-6">
-                
-                {/* Open */}
                 <div className="flex flex-col items-center gap-2 group">
                   <span className="text-xs font-black text-slate-700">{stats.open}</span>
                   <div 
@@ -166,7 +155,6 @@ const Dashboard = () => {
                   <span className="text-[10px] font-bold text-slate-500 uppercase mt-1">Open</span>
                 </div>
 
-                {/* Progress */}
                 <div className="flex flex-col items-center gap-2 group">
                   <span className="text-xs font-black text-slate-700">{stats.in_progress}</span>
                   <div 
@@ -176,7 +164,6 @@ const Dashboard = () => {
                   <span className="text-[10px] font-bold text-slate-500 uppercase mt-1">Progress</span>
                 </div>
 
-                {/* Resolved */}
                 <div className="flex flex-col items-center gap-2 group">
                   <span className="text-xs font-black text-slate-700">{stats.resolved}</span>
                   <div 
@@ -186,7 +173,6 @@ const Dashboard = () => {
                   <span className="text-[10px] font-bold text-slate-500 uppercase mt-1">Resolved</span>
                 </div>
 
-                {/* Closed */}
                 <div className="flex flex-col items-center gap-2 group">
                   <span className="text-xs font-black text-slate-700">{stats.closed}</span>
                   <div 
@@ -195,11 +181,9 @@ const Dashboard = () => {
                   ></div>
                   <span className="text-[10px] font-bold text-slate-500 uppercase mt-1">Closed</span>
                 </div>
-
               </div>
             </div>
 
-            {/* DAFTAR TIKET TERBARU */}
             <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-xs space-y-4 flex flex-col justify-between">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 className="font-black text-slate-800 text-sm">Daftar Tiket Terbaru</h3>
@@ -236,9 +220,7 @@ const Dashboard = () => {
                 )}
               </div>
             </div>
-
           </div>
-
         </main>
       </div>
     </div>

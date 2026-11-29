@@ -1,3 +1,4 @@
+//  src/utils/ticketHelper.js
 const db = require('../config/db');
 
 const BASE_TICKET_QUERY = `

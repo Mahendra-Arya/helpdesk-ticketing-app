@@ -1,12 +1,14 @@
+//  src/socket/socketHandler.js
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 
+const JWT_SECRET = process.env.JWT_SECRET || 'SECRET_KEY';
 let io;
 
 const initSocket = (server) => {
   io = new Server(server, {
     cors: {
-      origin: '*',
+      origin: process.env.CLIENT_URL || '*',
       methods: ['GET', 'POST']
     }
   });
@@ -18,7 +20,7 @@ const initSocket = (server) => {
       return next(new Error('Koneksi ditolak: Token tidak ditemukan'));
     }
 
-    jwt.verify(token, process.env.JWT_SECRET || 'SECRET_KEY', (err, user) => {
+    jwt.verify(token, JWT_SECRET, (err, user) => {
       if (err) return next(new Error('Koneksi ditolak: Token tidak valid'));
       socket.user = user;
       next();

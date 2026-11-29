@@ -1,16 +1,22 @@
 const db = require('../config/db');
 const { getIO } = require('../socket/socketHandler');
 const { sanitizeText } = require('../utils/sanitizer');
+const { AppError } = require('../middleware/errorHandler');
 
 exports.getComments = async (req, res, next) => {
-  const { id: ticket_id } = req.params;
+  const ticket_id = parseInt(req.params.id, 10);
+  if (isNaN(ticket_id)) {
+    return next(new AppError('ID Tiket tidak valid', 400));
+  }
 
   try {
     const [tickets] = await db.query('SELECT user_id FROM tickets WHERE id = ?', [ticket_id]);
-    if (tickets.length === 0) return res.status(404).json({ message: 'Tiket tidak ditemukan' });
+    if (tickets.length === 0) {
+      return next(new AppError('Tiket tidak ditemukan', 404));
+    }
 
-    if (req.user.role === 'employee' && tickets[0].user_id !== req.user.id) {
-      return res.status(403).json({ message: 'Akses ditolak ke komentar tiket ini' });
+    if (req.user.role === 'employee' && Number(tickets[0].user_id) !== Number(req.user.id)) {
+      return next(new AppError('Akses ditolak ke komentar tiket ini', 403));
     }
 
     const sql = `
@@ -29,24 +35,30 @@ exports.getComments = async (req, res, next) => {
 };
 
 exports.createComment = async (req, res, next) => {
-  const { id: ticket_id } = req.params;
+  const ticket_id = parseInt(req.params.id, 10);
+  if (isNaN(ticket_id)) {
+    return next(new AppError('ID Tiket tidak valid', 400));
+  }
+
   const cleanComment = sanitizeText(req.body.comment, 2000);
   const user_id = req.user.id;
   const attachment = req.file ? req.file.filename : null;
 
   if (!cleanComment && !attachment) {
-    return res.status(400).json({ message: 'Pesan atau lampiran tidak boleh kosong' });
+    return next(new AppError('Pesan atau lampiran tidak boleh kosong', 400));
   }
 
   try {
     const [tickets] = await db.query('SELECT user_id, title FROM tickets WHERE id = ?', [ticket_id]);
-    if (tickets.length === 0) return res.status(404).json({ message: 'Tiket tidak ditemukan' });
+    if (tickets.length === 0) {
+      return next(new AppError('Tiket tidak ditemukan', 404));
+    }
 
     const ticketOwnerId = tickets[0].user_id;
     const ticketTitle = tickets[0].title;
 
-    if (req.user.role === 'employee' && ticketOwnerId !== user_id) {
-      return res.status(403).json({ message: 'Akses ditolak: Tidak bisa berkomentar di tiket milik orang lain' });
+    if (req.user.role === 'employee' && Number(ticketOwnerId) !== Number(user_id)) {
+      return next(new AppError('Akses ditolak: Tidak bisa berkomentar di tiket milik orang lain', 403));
     }
 
     const [result] = await db.query(
@@ -65,11 +77,10 @@ exports.createComment = async (req, res, next) => {
 
     const io = getIO();
     if (io) {
-      // Kirim hanya ke room admins & pemilik tiket (mencegah kebocoran pesan antar karyawan)
       io.to('admins').to(`user:${ticketOwnerId}`).emit('comment:created', newComment);
     }
 
-    res.status(201).json({ message: 'Komentar terkirim', comment: newComment });
+    res.status(201).json({ code: 201, message: 'Komentar terkirim', comment: newComment });
   } catch (error) {
     next(error);
   }

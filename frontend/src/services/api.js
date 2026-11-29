@@ -1,3 +1,4 @@
+// src/services/api.js
 import axios from 'axios';
 
 export const BASE_SERVER_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
@@ -18,7 +19,8 @@ API.interceptors.request.use((config) => {
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const isLoginRequest = error.config?.url?.includes('/auth/login');
+    if (error.response && error.response.status === 401 && !isLoginRequest) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/login';

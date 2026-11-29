@@ -1,9 +1,19 @@
+// src/components/Navbar.jsx
 import React, { useState, useEffect, useRef } from 'react';
 import { Bell, MessageSquare, User, Menu, Check, LogOut, Shield, Ticket } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import { useAuth } from '../context/AuthContext';
 import API, { BASE_SERVER_URL } from '../services/api';
+
+const safeParseArray = (key) => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
 
 const Navbar = ({ onToggleSidebar, title = "Dashboard", subtitle = "Sistem Ticketing Helpdesk Internal" }) => {
   const { user, token, logoutSession } = useAuth();
@@ -28,8 +38,8 @@ const Navbar = ({ onToggleSidebar, title = "Dashboard", subtitle = "Sistem Ticke
 
         const response = await API.get('/tickets/notifications/list');
 
-        const savedBellRead = JSON.parse(localStorage.getItem(`read_bell_${user.id}`) || '[]');
-        const savedMsgRead = JSON.parse(localStorage.getItem(`read_msg_${user.id}`) || '[]');
+        const savedBellRead = safeParseArray(`read_bell_${user.id}`);
+        const savedMsgRead = safeParseArray(`read_msg_${user.id}`);
 
         const sysList = [];
         const msgList = [];
@@ -53,8 +63,9 @@ const Navbar = ({ onToggleSidebar, title = "Dashboard", subtitle = "Sistem Ticke
 
         setBellNotifs(sysList);
         setMsgNotifs(msgList);
-      } catch (err) {
-        console.error('Gagal mengambil notifikasi:', err);
+      } catch {
+        setBellNotifs([]);
+        setMsgNotifs([]);
       }
     };
 
