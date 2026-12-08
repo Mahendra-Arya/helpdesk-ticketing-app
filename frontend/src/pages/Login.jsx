@@ -1,7 +1,7 @@
 // src/pages/Login.jsx
 import React, { useState } from 'react';
 import { Headset, Eye, EyeOff, Monitor, ArrowLeft, KeyRound } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import API from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -9,7 +9,7 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  
+
   const [isResetMode, setIsResetMode] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [newPasswordReset, setNewPasswordReset] = useState('');
@@ -53,9 +53,9 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await API.post('/auth/reset-password', { 
-        email: resetEmail, 
-        newPassword: newPasswordReset 
+      const response = await API.post('/auth/reset-password', {
+        email: resetEmail,
+        newPassword: newPasswordReset
       });
       setSuccessMsg(response.data.message || 'Password berhasil direset! Silakan login.');
       setTimeout(() => {
@@ -139,11 +139,18 @@ const Login = () => {
                     </button>
                   </div>
                 </form>
+
+                <div className="mt-6 pt-4 border-t border-white/15 text-center text-xs text-blue-100">
+                  Belum punya akun?{' '}
+                  <Link to="/register" className="text-white font-bold underline hover:text-blue-200 transition">
+                    Daftar di sini
+                  </Link>
+                </div>
               </>
             ) : (
               <>
                 <div className="flex items-center gap-2 mb-2">
-                  <button 
+                  <button
                     onClick={() => { setIsResetMode(false); setErrorMsg(''); setSuccessMsg(''); }}
                     className="p-1 hover:bg-white/10 rounded-full transition text-blue-200 hover:text-white cursor-pointer"
                   >
@@ -224,7 +231,7 @@ const Login = () => {
             <h1 className="text-xl font-black text-[#0256B3] tracking-wider uppercase">Ticketing System</h1>
             <p className="text-[10px] text-slate-400 mt-1 uppercase tracking-widest font-semibold">Internal Helpdesk</p>
           </div>
-          
+
           <p className="text-[10px] text-slate-400">Beta v1.0 • Internal System</p>
         </div>
       </div>

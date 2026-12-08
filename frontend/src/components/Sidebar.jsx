@@ -1,6 +1,6 @@
 // src/components/Sidebar.jsx
 import React from 'react';
-import { LayoutDashboard, Ticket, LogOut, X, Headset } from 'lucide-react';
+import { LayoutDashboard, Ticket, FolderKanban, LogOut, X, Headset } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
@@ -14,26 +14,31 @@ const Sidebar = ({ isOpen, onClose }) => {
     navigate('/login');
   };
 
+  const isAdmin = user?.role?.toLowerCase() === 'admin';
+
   const menuItems = [
     { icon: LayoutDashboard, path: '/dashboard', label: 'Dashboard' },
     { icon: Ticket, path: '/tickets', label: 'Daftar Tiket' },
+    ...(isAdmin ? [{ icon: FolderKanban, path: '/categories', label: 'Kategori' }] : [])
   ];
 
   return (
     <>
       {isOpen && (
-        <div 
-          onClick={onClose} 
-          className="fixed inset-0 bg-slate-900/50 z-40 md:hidden backdrop-blur-xs transition-opacity" 
+        <div
+          onClick={onClose}
+          className="fixed inset-0 bg-slate-900/50 z-40 md:hidden backdrop-blur-xs transition-opacity"
         />
       )}
 
-      <aside className={`
+      <aside
+        className={`
         fixed md:static inset-y-0 left-0 z-50
         w-64 bg-[#0256B3] text-white flex flex-col justify-between py-6 px-4 min-h-screen
         shadow-2xl transition-transform duration-300 ease-in-out
         ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
-      `}>
+      `}
+      >
         <div className="flex flex-col gap-8">
           <div className="flex items-center justify-between px-2">
             <div className="flex items-center gap-3">
@@ -45,8 +50,8 @@ const Sidebar = ({ isOpen, onClose }) => {
                 <p className="text-[10px] text-blue-200 uppercase font-semibold">Internal System</p>
               </div>
             </div>
-            <button 
-              onClick={onClose} 
+            <button
+              onClick={onClose}
               className="md:hidden p-1.5 text-white/70 hover:text-white rounded-lg hover:bg-white/10 transition"
             >
               <X className="w-5 h-5" />
@@ -57,15 +62,17 @@ const Sidebar = ({ isOpen, onClose }) => {
             <p className="text-[10px] uppercase font-bold text-blue-200 tracking-wider px-3 mb-1">Menu Utama</p>
             {menuItems.map((item, index) => {
               const Icon = item.icon;
-              const active = location.pathname === item.path || (item.path === '/tickets' && location.pathname.startsWith('/tickets/'));
+              const active =
+                location.pathname === item.path ||
+                (item.path === '/tickets' && location.pathname.startsWith('/tickets/'));
               return (
                 <Link
                   key={index}
                   to={item.path}
                   onClick={onClose}
                   className={`flex items-center gap-3.5 px-4 py-3 rounded-2xl font-bold text-xs transition-all duration-200 ${
-                    active 
-                      ? 'bg-white text-[#0256B3] shadow-md translate-x-1' 
+                    active
+                      ? 'bg-white text-[#0256B3] shadow-md translate-x-1'
                       : 'text-blue-100 hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -86,7 +93,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                 {user?.role || 'role'}
               </span>
             </div>
-            
+
             <button
               onClick={handleLogout}
               className="w-10 h-10 bg-red-500 hover:bg-red-600 text-white rounded-xl flex items-center justify-center shadow-md transition active:scale-95 cursor-pointer shrink-0"

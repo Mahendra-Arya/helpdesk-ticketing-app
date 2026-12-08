@@ -15,7 +15,7 @@ const safeParseArray = (key) => {
   }
 };
 
-const Navbar = ({ onToggleSidebar, title = "Dashboard", subtitle = "Sistem Ticketing Helpdesk Internal" }) => {
+const Navbar = ({ onToggleSidebar, title = 'Dashboard', subtitle = 'Sistem Ticketing Helpdesk Internal' }) => {
   const { user, token, logoutSession } = useAuth();
   const navigate = useNavigate();
 
@@ -219,7 +219,7 @@ const Navbar = ({ onToggleSidebar, title = "Dashboard", subtitle = "Sistem Ticke
             <div className="fixed sm:absolute left-1/2 sm:left-auto sm:right-0 -translate-x-1/2 sm:translate-x-0 top-16 sm:top-auto mt-0 sm:mt-3 w-[92vw] max-w-85 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50">
               <div className="p-3.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
                 <span className="font-extrabold text-slate-700 text-xs tracking-wider uppercase flex items-center gap-1.5">
-                  <Ticket className="w-3.5 h-3.5 text-[#0256B3]" /> Notifikasi Tiket 
+                  <Ticket className="w-3.5 h-3.5 text-[#0256B3]" /> Notifikasi Tiket
                 </span>
                 {unreadBellCount > 0 && (
                   <button onClick={markAllBellAsRead} className="text-[10px] text-[#0256B3] hover:underline font-bold flex items-center gap-1 cursor-pointer">
@@ -230,9 +230,9 @@ const Navbar = ({ onToggleSidebar, title = "Dashboard", subtitle = "Sistem Ticke
 
               <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
                 {bellNotifs.slice(0, 5).map((item) => (
-                  <div 
-                    key={item.id} 
-                    onClick={() => handleSelectBell(item)} 
+                  <div
+                    key={item.id}
+                    onClick={() => handleSelectBell(item)}
                     className={`p-3.5 cursor-pointer transition flex items-start gap-3 ${
                       !item.is_read ? 'bg-blue-50/50 border-l-4 border-[#0256B3]' : 'hover:bg-slate-50 opacity-75'
                     }`}
@@ -283,9 +283,9 @@ const Navbar = ({ onToggleSidebar, title = "Dashboard", subtitle = "Sistem Ticke
 
               <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
                 {msgNotifs.slice(0, 5).map((item) => (
-                  <div 
-                    key={item.id} 
-                    onClick={() => handleSelectMsg(item)} 
+                  <div
+                    key={item.id}
+                    onClick={() => handleSelectMsg(item)}
                     className={`p-3.5 cursor-pointer transition flex items-start gap-3 ${
                       !item.is_read ? 'bg-amber-50/40 border-l-4 border-[#E52E42]' : 'hover:bg-slate-50 opacity-75'
                     }`}
