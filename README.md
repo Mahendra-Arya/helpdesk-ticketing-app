@@ -196,7 +196,7 @@ Untuk membuktikan fitur **WebSocket (Socket.IO)** berjalan secara *real-time* ta
 ![Dashboard UI](docs/screenshot/halaman_dashboard.png)
 
 ### 3. Daftar Tiket (Search, Filter & Pagination)
-![Daftar Tiket](docs/screenshot/halaman_ticket_user.png)
+![Daftar Tiket](docs/screenshot/halaman_daftarticket_user.png)
 
 ### 4. Detail Tiket & Komentar Real-Time (WebSocket)
 ![Detail Tiket](docs/screenshot/halaman_detail_tiket.png),
