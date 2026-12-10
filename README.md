@@ -189,7 +189,7 @@ Untuk membuktikan fitur **WebSocket (Socket.IO)** berjalan secara *real-time* ta
 ## 🖼️ Screenshot UI Utama
 
 ### 1. Halaman Login & Registrasi Akun
-![Halaman Login](docs/screenshot/halaman_login.png),
+![Halaman Login](docs/screenshot/halaman_login.png)
 ![Halaman Register](docs/screenshot/halaman_register.png)
 
 ### 2. Dashboard & Ringkasan Statistik Tiket
@@ -199,7 +199,7 @@ Untuk membuktikan fitur **WebSocket (Socket.IO)** berjalan secara *real-time* ta
 ![Daftar Tiket](docs/screenshot/halaman_daftartiket_user.png)
 
 ### 4. Detail Tiket & Komentar Real-Time (WebSocket)
-![Detail Tiket](docs/screenshot/halaman_detail_tiket.png),
+![Detail Tiket](docs/screenshot/halaman_detail_tiket.png)
 ![Komentar Real-Time](docs/screenshot/halaman_komentar.png)
 
 ### 5. Manajemen Kategori (Khusus Admin)
