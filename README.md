@@ -198,12 +198,16 @@ Untuk membuktikan fitur **WebSocket (Socket.IO)** berjalan secara *real-time* ta
 ### 3. Daftar Tiket (Search, Filter & Pagination)
 ![Daftar Tiket](docs/screenshot/halaman_daftartiket_user.png)
 
-### 4. Detail Tiket & Komentar Real-Time (WebSocket)
+### 4. Form Tiket
+![Form Tiket](docs/screenshot/form_tiket)
+
+### 5. Detail Tiket & Komentar Real-Time (WebSocket)
 ![Detail Tiket](docs/screenshot/halaman_detail_tiket.png)
 ![Komentar Real-Time](docs/screenshot/halaman_komentar.png)
 
-### 5. Manajemen Kategori (Khusus Admin)
+### 6. Manajemen Kategori (Khusus Admin)
 ![Manajemen Kategori](docs/screenshot/halaman_category_admin.png)
+![Manajemen Kategori](docs/screenshot/category_form.png)
 
 ---
 
