@@ -199,7 +199,7 @@ Untuk membuktikan fitur **WebSocket (Socket.IO)** berjalan secara *real-time* ta
 ![Daftar Tiket](docs/screenshot/halaman_daftartiket_user.png)
 
 ### 4. Form Tiket
-![Form Tiket](docs/screenshot/form_tiket)
+![Form Tiket](docs/screenshot/form_tiket.png)
 
 ### 5. Detail Tiket & Komentar Real-Time (WebSocket)
 ![Detail Tiket](docs/screenshot/halaman_detail_tiket.png)
